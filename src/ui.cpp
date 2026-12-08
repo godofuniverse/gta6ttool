@@ -821,7 +821,8 @@ void rect(float x, float y, float w, float h, uint32_t c) {
 void text(const std::string& s, float x, float cy, float size, uint32_t c, int align) {
     c = Faded(c);
     if ((c & 0xFFu) == 0 || s.empty()) return;
-    drawText(s.c_str(), x, cy - size * (th::CapCentre - settings.textNudge), size, c, align);
+    const std::string localized = util::translate(s);
+    drawText(localized.c_str(), x, cy - size * (th::CapCentre - settings.textNudge), size, c, align);
 }
 
 namespace {
@@ -851,12 +852,29 @@ void hgrad(float x, float y, float w, float h, uint32_t l, uint32_t r) {
         rect(a / g_winW, y, (b - a) / g_winW, h, LerpColor(l, r, (i + 0.5f) / steps));
     }
 }
-float estW(const std::string& s, float size) { return float(util::utf8Len(s)) * size * th::CharW * (g_winH / g_winW); }
+float estW(const std::string& s, float size) {
+    const std::string t = util::translate(s);
+    float units = 0.f;
+    for (unsigned char c : t) {
+        if ((c & 0xC0) == 0x80) continue;
+        // CJK glyphs are approximately one em; Latin glyphs retain the original Segoe UI estimate.
+        units += c >= 0xE0 ? 1.0f : th::CharW;
+    }
+    return units * size * (g_winH / g_winW);
+}
 std::string fit(const std::string& s, float maxW, float size) {
     if (estW(s, size) <= maxW) return s;
-    float cw = size * th::CharW * (g_winH / g_winW);
-    int n = int(maxW / cw) - 2;
-    return n > 0 ? util::utf8Prefix(s, size_t(n)) + "..." : std::string("...");
+    const std::string t = util::translate(s);
+    float used = 0.f;
+    size_t end = 0;
+    for (size_t i = 0; i < t.size();) {
+        const unsigned char c = static_cast<unsigned char>(t[i]);
+        const size_t bytes = c < 0x80 ? 1 : (c < 0xE0 ? 2 : (c < 0xF0 ? 3 : 4));
+        const float w = size * (c >= 0xE0 ? 1.0f : th::CharW) * (g_winH / g_winW);
+        if (used + w > maxW - size * 2 * (g_winH / g_winW)) break;
+        used += w; i += bytes; end = i;
+    }
+    return end ? t.substr(0, end) + "..." : std::string("...");
 }
 std::vector<std::string> wrap(const std::string& s, float maxW, float size, size_t maxLines) {
     std::vector<std::string> lines;
