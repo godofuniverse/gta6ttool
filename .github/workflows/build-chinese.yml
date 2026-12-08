@@ -1,0 +1,60 @@
+name: Build Simplified Chinese Kerosene
+
+on:
+  push:
+    branches:
+      - chinese-simplified
+    paths:
+      - "src/**"
+      - "data/**"
+      - "build.bat"
+      - ".github/workflows/build-chinese.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Build Kerosene.asi
+        shell: cmd
+        run: build.bat
+
+      - name: Assemble LARP-ready files
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "dist/Kerosene" | Out-Null
+          Copy-Item "build/Kerosene.asi" "dist/Kerosene.asi"
+          Copy-Item "data/*" "dist/Kerosene/" -Recurse -Force
+          @"
+          Kerosene 简体中文测试包
+
+          安装（LARP）：
+          1. 先确认你的 LARP 已安装并能正常加载 ViceHook。
+          2. 将压缩包中的 Kerosene.asi 放入 LARP\mods\。
+          3. 将压缩包中的 Kerosene 文件夹整体放入 LARP\mods\。
+          4. 不要覆盖或替换现有的 ViceHook.dll、bin\xinput1_4.dll 或 LARP 本体文件。
+          5. 启动游戏后按 F7 打开菜单。
+
+          注意：
+          - 本包只包含 Kerosene 插件和数据文件，不包含 ViceHook 或 LARP。
+          - 首次测试请备份原有 Kerosene.asi 和 Kerosene 文件夹。
+          - 中文字体覆盖仍需在游戏内确认；若出现方框或缺字，请反馈截图。
+          "@ | Set-Content -Encoding UTF8 "dist/INSTALL-zh-CN.txt"
+          Compress-Archive -Path "dist/Kerosene.asi", "dist/Kerosene", "dist/INSTALL-zh-CN.txt" -DestinationPath "dist/Kerosene-Simplified-Chinese.zip" -Force
+
+      - name: Upload test package
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kerosene-Simplified-Chinese
+          path: dist/Kerosene-Simplified-Chinese.zip
+          if-no-files-found: error
+          retention-days: 14
