@@ -877,10 +877,11 @@ std::string fit(const std::string& s, float maxW, float size) {
     return end ? t.substr(0, end) + "..." : std::string("...");
 }
 std::vector<std::string> wrap(const std::string& s, float maxW, float size, size_t maxLines) {
+    const std::string localized = util::translate(s);
     std::vector<std::string> lines;
     std::string cur;
     bool overflow = false;
-    for (const std::string& w : util::split(s, ' ')) {
+    for (const std::string& w : util::split(localized, ' ')) {
         if (w.empty()) continue;
         std::string trial = cur.empty() ? w : cur + " " + w;
         if (cur.empty() || estW(trial, size) <= maxW) { cur = trial; continue; }
