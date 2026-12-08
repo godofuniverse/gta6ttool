@@ -34,7 +34,7 @@ void notify(const char* f, ...) {
     vsnprintf(buf, sizeof(buf), f, ap);
     va_end(ap);
     logLine((std::string("[Kerosene] ") + buf).c_str());
-    if (!ui::settings.cleanMode) showNotification(buf);
+    if (!ui::settings.cleanMode) { const std::string translated = translate(buf); showNotification(translated.c_str()); }
 }
 
 void toast(const char* f, ...) {
@@ -44,7 +44,8 @@ void toast(const char* f, ...) {
     va_start(ap, f);
     vsnprintf(buf, sizeof(buf), f, ap);
     va_end(ap);
-    showNotification(buf);
+    const std::string translated = translate(buf);
+    showNotification(translated.c_str());
 }
 
 std::string upper(std::string s) {
