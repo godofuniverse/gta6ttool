@@ -50,6 +50,7 @@
 // ============================================================================================
 namespace util {
 std::string fmt(const char* f, ...);
+std::string translate(const std::string& s);  // Simplified Chinese UI text; unknown strings pass through.
 void notify(const char* f, ...);  // corner notification (skipped in clean recording mode) + one log line
 void toast(const char* f, ...);   // corner notification only: for when the same event already has its own log line
 void log(const char* f, ...);     // ViceHook.log, prefixed "[Kerosene]"
