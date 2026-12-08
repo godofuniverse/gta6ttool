@@ -772,7 +772,6 @@ std::string translate(const std::string& s) {
         {"Keep", "保留"},
         {"Preset", "预设"},
         {"Yours", "自定义"},
-        {"What you carry: %d place%s on your body.", "当前携带：身上有 %d 个武器栏位。"},
         {"Puts these weapons on your body with full ammo. What they replace is removed, not dropped.", "将这些武器及满额弹药装备到身上；被替换的武器会移除，而不是掉落。"},
         {"Keep leaves whatever you carry there. Weapons are sorted into places the way the game carries them.", "“保留”会留下该栏位当前武器。武器按游戏自身的携带栏位分类。"},
         {"No player character right now", "当前没有可用的玩家角色"},
